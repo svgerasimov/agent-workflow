@@ -1,6 +1,6 @@
 # agent-workflow
 
-Процесс разработки фичи с агентом в Claude Code: от сырого ТЗ до закоммиченного тикета. Работает поверх скиллов [mattpocock/skills](https://github.com/mattpocock/skills) и добавляет к ним то, чего там нет: проверяемый разбор ТЗ, сверку PRD и тикетов с требованиями, строгий цикл реализации с остановками.
+Процесс разработки фичи с агентом (Claude Code, Antigravity, Codex): от сырого ТЗ до закоммиченного тикета. Работает поверх скиллов [mattpocock/skills](https://github.com/mattpocock/skills) и добавляет к ним то, чего там нет: проверяемый разбор ТЗ, сверку PRD и тикетов с требованиями, строгий цикл реализации с остановками. Модели и специфика клиентов вынесены в секцию `## Агенты и модели` в `docs/agents/workflow.md` и справочники `profiles/`.
 
 ## Что внутри
 
@@ -22,12 +22,14 @@
 
 ```sh
 git clone https://github.com/svgerasimov/agent-workflow.git ~/dev/agent-workflow
-~/dev/agent-workflow/install.sh
+~/dev/agent-workflow/install.sh --agent antigravity --rules
 ```
+
+Флаг `--agent` обязательный: `antigravity` (или `gemini`), `codex`, `claude`.
 
 Глобально ставится только `/setup-workflow`, остальные скиллы лежат у него внутри архивом. Почему не все глобально: личные скиллы перекрывают проектные с тем же именем, и если в каком-то проекте свой `/intake` или `/implement`, он перестанет работать.
 
-Обновиться: `git pull` в `~/dev/agent-workflow`, снова `install.sh`, потом `/setup-workflow` в проекте.
+Обновиться: `git pull` в `~/dev/agent-workflow`, снова `install.sh --agent antigravity --rules`, потом `/setup-workflow` в проекте.
 
 ## Версии
 
@@ -39,7 +41,7 @@ git clone https://github.com/svgerasimov/agent-workflow.git ~/dev/agent-workflow
 
 У `/intake`, `/spec-check`, `/ticket-check` есть эвалы - реальные проколы, на которых скилл обязан поймать то, что когда-то пропустили. Формат - `skills/<скилл>/evals/README.md`. Сами кейсы и прогоны лежат в клоне рядом с форматом, но в git не попадают (`.gitignore`): в них внутренние ТЗ. `install.sh` их в проекты не копирует. Правка промпта выходит версией только после прогона всех кейсов скилла.
 
-Скрипт подскажет, каких скиллов Покока не хватает, и даст команды для установки. `install.sh --rules` - ещё и личные правила общения в `~/.claude/rules`.
+Скрипт подскажет, каких скиллов Покока не хватает, и даст команды для установки. `--rules` - ещё и личные правила общения (для `antigravity` в `~/.gemini/config/plugins/agent-workflow-rules/rules/AGENTS.md`, для `codex` в `~/.codex/AGENTS.md`, для `claude` в `~/.claude/rules`).
 
 ## Запуск в проекте
 

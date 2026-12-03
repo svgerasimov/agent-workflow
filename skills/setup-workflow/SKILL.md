@@ -1,24 +1,28 @@
 ---
 name: setup-workflow
-description: Развернуть процесс agent-workflow в текущем проекте, не трогая его git - распаковать скиллы процесса в .claude/skills, файл настроек docs/agents/workflow.md (папки, команды тестов и запуска, правила коммитов), блок процесса в CLAUDE.local.md (размеры S/M/L, пайплайн, формат находки), журнал проколов, проверка, что стоят скиллы Покока. Use when user wants to set up the workflow in a new project, развернуть процесс, or runs /setup-workflow.
+description: Развернуть процесс agent-workflow в текущем проекте, не трогая его git - распаковать скиллы процесса в папку скиллов клиента (.claude/skills или .agents/skills), создать docs/agents/workflow.md (папки, команды, роли и модели, правила коммитов), блок процесса в CLAUDE.local.md (и мост GEMINI.md для Antigravity), журнал проколов, проверить скиллы Покока. Use when user wants to set up the workflow in a new project, развернуть процесс, or runs /setup-workflow.
 ---
 
 # Skill: развернуть процесс в проекте
 
-Запускать один раз на проект, в его корне. Ничего из процесса не попадает в git проекта: всё прячется через локальный `.git/info/exclude`. Повторный запуск обновляет блок в CLAUDE.md и дописывает в `workflow.md` недостающее, не затирая заполненное.
+Запускать один раз на проект, в его корне. Ничего из процесса не попадает в git проекта: всё прячется через локальный `.git/info/exclude`. Повторный запуск обновляет блок процесса и дописывает в `workflow.md` недостающее, не затирая заполненное.
 
 Все ответы - на языке пользователя, коротко.
 
 ## 0. Распаковать скиллы
 
-`/setup-workflow` стоит глобально, а остальные скиллы процесса (`intake`, `spec-check`, `ticket-check`, `implement`, `solution-design`, `to-test-cases`) лежат архивом в папке этого скилла: `<папка скилла>/bundle.tar.gz`. Глобально их не ставим: личные скиллы перекрывают проектные с тем же именем.
+Определить целевую папку скиллов по клиенту:
+- Claude Code: `.claude/skills/`
+- Antigravity / Codex: `.agents/skills/`
 
-1. Проверить `.claude/skills/` проекта. Скилл с тем же именем уже есть и это не наша прошлая распаковка (нет строки в `.claude/skills/.agent-workflow`) - не трогать, сказать пользователю и спросить.
-2. Распаковать: `tar -xzf <папка скилла>/bundle.tar.gz -C .claude/skills/`. Записать в `.claude/skills/.agent-workflow` список распакованных скиллов и версию из `<папка скилла>/bundle.version`. Повторный запуск - перезаписать только скиллы из этого списка.
-3. Спрятать от git: дописать в `.git/info/exclude` (локальный, не коммитится) строку `.claude/skills/<имя>/` по каждому скиллу и `.claude/skills/.agent-workflow`. Не в `.gitignore`: он коммитится и попадёт в репозиторий.
+`/setup-workflow` стоит глобально, а остальные скиллы процесса (`intake`, `spec-check`, `ticket-check`, `implement`, `solution-design`, `to-test-cases`) лежат архивом в папке этого скилла: `<папка скилла>/bundle.tar.gz`. Глобально их не ставим: чтобы не перекрывать проектные скиллы с тем же именем.
+
+1. Проверить целевую папку скиллов проекта (`<skills_dir>`). Скилл с тем же именем уже есть и это не наша прошлая распаковка (нет строки в `<skills_dir>/.agent-workflow`) - не трогать, сказать пользователю и спросить.
+2. Распаковать: `mkdir -p <skills_dir> && tar -xzf <папка скилла>/bundle.tar.gz -C <skills_dir>/`. Записать в `<skills_dir>/.agent-workflow` список распакованных скиллов и версию из `<папка скилла>/bundle.version`. Повторный запуск - перезаписать только скиллы из этого списка.
+3. Спрятать от git: дописать в `.git/info/exclude` (локальный, не коммитится) строки `<skills_dir>/<имя>/` и `<skills_dir>/.agent-workflow` (или `<skills_dir>/` целиком, если там нет отслеживаемых файлов). Не в `.gitignore`: он коммитится и попадёт в репозиторий.
 4. Проверить `git status --short`: распакованного там быть не должно.
 
-Скиллы подхватятся в следующей сессии Claude Code. В этой продолжать по шагам ниже, читая файлы скиллов напрямую, если понадобятся.
+Скиллы подхватятся в следующей сессии клиента. В этой продолжать по шагам ниже, читая файлы скиллов напрямую, если понадобятся.
 
 ## 1. Посмотреть проект
 
@@ -36,8 +40,9 @@ description: Развернуть процесс agent-workflow в текуще�
 
 ## 3. Записать
 
-- `docs/agents/workflow.md` - из черновика. Файл уже есть - дописать только пустые разделы.
-- Блок процесса [templates/CLAUDE-block.md](templates/CLAUDE-block.md) - в `CLAUDE.local.md` в корне проекта (Claude Code читает его вместе с CLAUDE.md, но это личный файл, не общий для команды). Блок между `<!-- agent-workflow:start -->` и `<!-- agent-workflow:end -->` уже есть - заменить его целиком, остальной файл не трогать. Общий `CLAUDE.md` и `AGENTS.md` не трогать: они в репозитории, их читают коллеги.
+- `docs/agents/workflow.md` - из черновика, включая секцию `## Агенты и модели` по профилю клиента (`<клон agent-workflow>/profiles/`). Файл уже есть - дописать только пустые разделы.
+- Блок процесса [templates/CLAUDE-block.md](templates/CLAUDE-block.md) - в `CLAUDE.local.md` в корне проекта (личный файл, не общий для команды). Блок между `<!-- agent-workflow:start -->` и `<!-- agent-workflow:end -->` уже есть - заменить его целиком, остальной файл не трогать. Общий `CLAUDE.md` и `AGENTS.md` не трогать: они в репозитории, их читают коллеги.
+- Для Antigravity дополнительно создать в корне локальный `GEMINI.md` со ссылкой на `CLAUDE.local.md`, `docs/agents/workflow.md` и `docs/agents/incidents.md` (Antigravity читает `GEMINI.md` и `AGENTS.md`, но не `CLAUDE.local.md` сам).
 - `docs/agents/incidents.md` - если нет:
 
   ```markdown
@@ -48,15 +53,15 @@ description: Развернуть процесс agent-workflow в текуще�
   | # | Дата | Фича | Что пропустили или поняли неверно | На каком шаге заметили | Кейс |
   |---|---|---|---|---|---|
   ```
-- **Всё агентское - вне git** по умолчанию: дописать в `.git/info/exclude` строки `CLAUDE.local.md`, `docs/agents/`, папку фич из `workflow.md` (по умолчанию `context/`). Если какой-то из этих путей уже отслеживается git (`git ls-files <путь>`) - не прятать, сказать пользователю. Пользователь прямо попросил класть процесс в git - тогда не прятать ничего, а блок писать в `CLAUDE.md`.
+- **Всё агентское - вне git** по умолчанию: дописать в `.git/info/exclude` строки `CLAUDE.local.md`, `GEMINI.md` (если создан), `docs/agents/`, папку фич из `workflow.md` (по умолчанию `context/`). Если какой-то из этих путей уже отслеживается git (`git ls-files <путь>`) - не прятать, сказать пользователю. Пользователь прямо попросил класть процесс в git - тогда не прятать ничего, а блок писать в `CLAUDE.md`.
 - В конце `git status --short`: из записанного там не должно быть ничего.
 
 ## 4. Проверить зависимости
 
-Процесс опирается на скиллы Покока: `grill-with-docs` (или `grilling` + `domain-modeling`), `to-spec`, `to-tickets`, `tdd`, `code-review`, `codebase-design`, `to-questionnaire`, `wait-what`. Проверить, есть ли они в `~/.claude/skills/` или `.claude/skills/`. Нет - дать пользователю команду (сам не ставить):
+Процесс опирается на скиллы Покока: `grill-with-docs` (или `grilling` + `domain-modeling`), `to-spec`, `to-tickets`, `tdd`, `code-review`, `codebase-design`, `to-questionnaire`, `wait-what`. Проверить, есть ли они в `~/.claude/skills/`, `~/.agents/skills/` или в папке скиллов проекта (для Antigravity - подключён ли `~/.agents/skills` в `~/.gemini/config/skills.json`). Нет - дать пользователю команду (сам не ставить):
 
 ```
-npx -y skills add mattpocock/skills -g -y -a claude-code -s <имя>
+npx -y skills add mattpocock/skills -g -y -s <имя>
 ```
 
 по одному `-s` на скилл.

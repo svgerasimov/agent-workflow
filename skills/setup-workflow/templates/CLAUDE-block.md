@@ -26,7 +26,7 @@
 
 ```
 ветка            → по правилу из workflow.md, номер тикета даёт пользователь
-/intake          → два слепых аналитика (Opus) → скрипт проверки цитат → судья (Fable) → сортировка вопросов (Opus) → requirements.md (ТЗ-NNN) + 00-intake-<feature>.md → до 10 вопросов пользователю → ревизия макетов
+/intake          → два слепых аналитика (роль analyst) → скрипт проверки цитат → судья (роль judge) → сортировка вопросов (роль triage) → requirements.md (ТЗ-NNN) + 00-intake-<feature>.md → до 10 вопросов пользователю → ревизия макетов
 /grill-with-docs → два круга: суть → GLOSSARY.md, реализация → решения для PRD, при необходимости ADR
 /solution-design → solution-design.md со схемой, стоп на ручную проверку
 /to-spec         → <папка фич>/<feature>/01-prd-<feature>.md
